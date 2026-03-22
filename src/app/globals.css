@@ -157,3 +157,8 @@
     @apply font-sans;
   }
 }
+
+/* Shiki dual-theme: switch token color in dark mode */
+.dark [data-token] {
+  color: var(--token-dark) !important;
+}

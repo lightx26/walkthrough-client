@@ -1,5 +1,5 @@
 import type { Repository } from "@/types/github";
-import { formatRelativeDate } from "@/utils/dateDiff";
+import { formatRelativeDate } from "@/utils/date-diff";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 

@@ -9,7 +9,7 @@ interface CommitListProps {
   onSelectCommit: (sha: string) => void;
 }
 
-export function CommitList({ commits, selectedSha, onSelectCommit }: CommitListProps) {
+export const CommitList = ({ commits, selectedSha, onSelectCommit }: CommitListProps) => {
   return (
     <div className="space-y-1">
       {commits.map((commit) => {

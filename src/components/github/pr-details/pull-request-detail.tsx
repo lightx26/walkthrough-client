@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import {
   usePullRequest,
   usePullRequestCommits,
@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GithubUser } from "@/components/github/github-user";
-import { FileSummary } from "./file-summary";
-import { FileDiff } from "./file-diff";
+import { FileDiff } from "../diff/file-diff";
 import { CommitList } from "./commit-list";
+import { FileExplorerSidebar } from "./file-explorer-sidebar";
+import {MergeBranchesBox} from "@/components/github/git-branch";
 
 interface PullRequestDetailProps {
   owner: string;
@@ -27,6 +28,7 @@ type ViewMode = "overall" | "commits";
 export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetailProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("overall");
   const [selectedCommitSha, setSelectedCommitSha] = useState<string | null>(null);
+  const [activeFile, setActiveFile] = useState<string | null>(null);
 
   const { data: prData, isLoading: prLoading, isError: prError, error: prErr } = usePullRequest(owner, repo, pullNumber);
   const { data: commitsData, isLoading: commitsLoading } = usePullRequestCommits(owner, repo, pullNumber);
@@ -41,6 +43,12 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
   const commits = commitsData?.data.items;
   const overallFiles = filesData?.data.items;
   const commitFiles = commitFilesData?.data.items;
+
+  const handleFileClick = useCallback((filename: string) => {
+    setActiveFile(filename);
+    const el = document.getElementById(`diff-${encodeURIComponent(filename)}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   if (prLoading) return <PullRequestDetailSkeleton />;
 
@@ -67,7 +75,7 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
   return (
     <div className="space-y-6">
       {/* PR Header */}
-      <div className="space-y-3">
+      <div className="mx-auto max-w-5xl space-y-3">
         <div className="flex items-start gap-3">
           <div
             className={`mt-1.5 size-4 shrink-0 rounded-full ${
@@ -85,10 +93,10 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
               </Badge>
               <GithubUser login={pr.author.login} avatarUrl={pr.author.avatarUrl} />
               <span>opened {createdAt}</span>
-              <span>&middot;</span>
-              <span className="font-mono text-xs">
-                {pr.base.ref} &larr; {pr.head.ref}
-              </span>
+              {/*<span className="font-mono text-xs">*/}
+              {/*  {pr.base.ref} &larr; {pr.head.ref}*/}
+              {/*</span>*/}
+              <MergeBranchesBox baseBranchName={pr.base.ref} headBranchName={pr.head.ref} />
             </div>
           </div>
           <a
@@ -119,13 +127,14 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
       </div>
 
       {/* View Mode Toggle */}
-      <div className="flex items-center gap-2 border-b pb-3">
+      <div className="mx-auto max-w-5xl flex items-center gap-2 border-b pb-3">
         <Button
           variant={viewMode === "overall" ? "default" : "outline"}
           size="sm"
           onClick={() => {
             setViewMode("overall");
             setSelectedCommitSha(null);
+            setActiveFile(null);
           }}
         >
           Overall Changes
@@ -133,7 +142,10 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
         <Button
           variant={viewMode === "commits" ? "default" : "outline"}
           size="sm"
-          onClick={() => setViewMode("commits")}
+          onClick={() => {
+            setViewMode("commits");
+            setActiveFile(null);
+          }}
         >
           By Commit ({pr.commits})
         </Button>
@@ -141,7 +153,7 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
 
       {/* Commit View: Commit Picker */}
       {viewMode === "commits" && (
-        <div className="space-y-3">
+        <div className="mx-auto max-w-5xl space-y-3">
           <h3 className="text-sm font-medium">Select a commit</h3>
           {commitsLoading ? (
             <div className="space-y-2">
@@ -153,32 +165,39 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
             <CommitList
               commits={commits}
               selectedSha={selectedCommitSha}
-              onSelectCommit={setSelectedCommitSha}
+              onSelectCommit={(sha) => {
+                setSelectedCommitSha(sha);
+                setActiveFile(null);
+              }}
             />
           ) : null}
         </div>
       )}
 
-      {/* File Changes */}
+      {/* File Changes — Sidebar + Diff Layout */}
       {(viewMode === "overall" || selectedCommitSha) && (
-        <div className="space-y-4">
+        <div>
           {activeFilesLoading ? (
-            <div className="space-y-3">
+            <div className="mx-auto max-w-5xl space-y-3">
               <Skeleton className="h-24 w-full rounded-lg" />
               <Skeleton className="h-48 w-full rounded-lg" />
               <Skeleton className="h-48 w-full rounded-lg" />
             </div>
           ) : activeFiles && activeFiles.length > 0 ? (
-            <>
-              <FileSummary files={activeFiles} />
-              <div className="space-y-4">
+            <div className="flex gap-6">
+              <FileExplorerSidebar
+                files={activeFiles}
+                activeFile={activeFile}
+                onFileClick={handleFileClick}
+              />
+              <div className="min-w-0 flex-1 space-y-4">
                 {activeFiles.map((file) => (
                   <FileDiff key={file.filename} file={file} />
                 ))}
               </div>
-            </>
+            </div>
           ) : activeFiles && activeFiles.length === 0 ? (
-            <div className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
+            <div className="mx-auto max-w-5xl rounded-lg border p-8 text-center text-sm text-muted-foreground">
               No file changes found.
             </div>
           ) : null}
@@ -186,7 +205,7 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
       )}
 
       {viewMode === "commits" && !selectedCommitSha && !commitsLoading && (
-        <div className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
+        <div className="mx-auto max-w-5xl rounded-lg border p-8 text-center text-sm text-muted-foreground">
           Select a commit above to see its changes.
         </div>
       )}
@@ -196,7 +215,7 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
 
 function PullRequestDetailSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <div className="space-y-3">
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-5 w-1/2" />

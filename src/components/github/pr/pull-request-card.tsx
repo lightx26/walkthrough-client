@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { PullRequest } from "@/types/github";
 import { Badge } from "@/components/ui/badge";
 import { GithubUser } from "@/components/github/github-user";
+import {GitBranchBox, MergeBranchesBox} from "@/components/github/git-branch";
+import {ArrowBigLeftDash } from "lucide-react";
+
 
 interface PullRequestCardProps {
   pr: PullRequest;
@@ -53,13 +56,7 @@ export const PullRequestCard = ({ pr, owner, repo }: PullRequestCardProps) => {
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <span>{pr.commits} commit{pr.commits !== 1 ? "s" : ""}</span>
-            <span>{pr.changedFiles} file{pr.changedFiles !== 1 ? "s" : ""} changed</span>
-            <span className="text-green-600">+{pr.additions}</span>
-            <span className="text-red-600">-{pr.deletions}</span>
-            <span>
-              {pr.base.ref} &larr; {pr.head.ref}
-            </span>
+            <MergeBranchesBox headBranchName={pr.head.ref} baseBranchName={pr.base.ref} />
           </div>
         </div>
       </div>

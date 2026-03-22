@@ -4,7 +4,7 @@ import { use } from "react";
 import Link from "next/link";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Header } from "@/components/layout/header";
-import { PullRequestDetail } from "@/components/github/pr/pull-request-detail";
+import { PullRequestDetail } from "@/components/github/pr-details/pull-request-detail";
 
 interface PullRequestPageProps {
   params: Promise<{ owner: string; repo: string; number: string }>;
@@ -17,7 +17,7 @@ const PullRequestContent = ({ params }: PullRequestPageProps) => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-screen-xl px-4 py-8">
         <div className="mb-6">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-foreground">

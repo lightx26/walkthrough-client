@@ -1,14 +1,5 @@
 import type { FileChange } from "@/types/github";
-
-const statusColors: Record<string, string> = {
-  added: "bg-green-500",
-  removed: "bg-red-500",
-  modified: "bg-yellow-500",
-  renamed: "bg-blue-500",
-  copied: "bg-blue-500",
-  changed: "bg-yellow-500",
-  unchanged: "bg-muted-foreground",
-};
+import { statusDotColors } from "@/constants/constants";
 
 export function FileSummary({ files }: { files: FileChange[] }) {
   const totalAdditions = files.reduce((sum, f) => sum + f.additions, 0);
@@ -28,7 +19,7 @@ export function FileSummary({ files }: { files: FileChange[] }) {
       <div className="space-y-1">
         {files.map((file) => (
           <div key={file.filename} className="flex items-center gap-2 text-xs">
-            <span className={`size-2 shrink-0 rounded-full ${statusColors[file.status] ?? "bg-muted-foreground"}`} />
+            <span className={`size-2 shrink-0 rounded-full ${statusDotColors[file.status] ?? "bg-muted-foreground"}`} />
             <span className="truncate font-mono">{file.filename}</span>
             <span className="ml-auto shrink-0 text-muted-foreground">
               {file.additions > 0 && <span className="text-green-600">+{file.additions} </span>}
