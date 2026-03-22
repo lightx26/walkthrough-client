@@ -33,15 +33,14 @@ export interface PullRequest {
   additions: number;
   deletions: number;
   commits: number;
-  user: PullRequestUser;
+  author: PullRequestAuthor;
   head: PullRequestRef;
   base: PullRequestRef;
 }
 
-export interface PullRequestUser {
+export interface PullRequestAuthor {
   id: number;
   login: string;
-  name: string | null;
   avatarUrl: string;
 }
 
@@ -51,8 +50,28 @@ export interface PullRequestRef {
   label: string;
 }
 
-export interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data: T;
+export interface Commit {
+  sha: string;
+  message: string;
+  date: string;
+  htmlUrl: string;
+  author: CommitAuthor;
+}
+
+export interface CommitAuthor {
+  name: string;
+  email: string;
+  login: string | null;
+  avatarUrl: string | null;
+}
+
+export interface FileChange {
+  sha: string;
+  filename: string;
+  status: "added" | "removed" | "modified" | "renamed" | "copied" | "changed" | "unchanged";
+  additions: number;
+  deletions: number;
+  changes: number;
+  patch: string | null;
+  previousFilename: string | null;
 }

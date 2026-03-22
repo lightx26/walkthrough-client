@@ -4,13 +4,13 @@ import { use } from "react";
 import Link from "next/link";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Header } from "@/components/layout/header";
-import { PullRequestList } from "@/components/github/pull-request-list";
+import { PullRequestList } from "@/components/github/pr/pull-request-list";
 
 interface PullsPageProps {
   params: Promise<{ owner: string; repo: string }>;
 }
 
-function PullsContent({ params }: PullsPageProps) {
+const PullsContent = ({ params }: PullsPageProps) => {
   const { owner, repo } = use(params);
 
   return (
@@ -36,10 +36,12 @@ function PullsContent({ params }: PullsPageProps) {
   );
 }
 
-export default function PullsPage(props: PullsPageProps) {
+const PullsPage = (props: PullsPageProps) => {
   return (
     <AuthGuard>
       <PullsContent {...props} />
     </AuthGuard>
   );
 }
+
+export default PullsPage;
