@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Provider } from "react-redux";
 import axios from "axios";
 import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
@@ -40,13 +41,20 @@ const queryClient = new QueryClient({
 // refresh_token cookie before giving up and redirecting to /login.
 function SessionRestorer() {
   const dispatch = useAppDispatch();
+  const pathname = usePathname();
 
   useEffect(() => {
+    // Skip session restore on auth pages — no cookies exist yet.
+    if (pathname.startsWith("/auth/") || pathname === "/login") {
+      dispatch(logout());
+      return;
+    }
+
     authService
       .getMe()
       .then((data) => dispatch(setCredentials(data.data)))
       .catch(() => dispatch(logout()));
-  }, [dispatch]);
+  }, [dispatch, pathname]);
 
   return null;
 }
