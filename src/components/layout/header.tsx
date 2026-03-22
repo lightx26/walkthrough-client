@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+import Image from "next/image";
 
 export function Header() {
   const user = useCurrentUser();
+  console.log("Current user:", user);
   const logoutMutation = useLogout();
 
   return (
@@ -18,10 +20,12 @@ export function Header() {
         <div className="flex items-center gap-3">
           {user && (
             <div className="flex items-center gap-2">
-              <img
+              <Image
                 src={user.avatarUrl}
                 alt={user.displayName}
-                className="size-7 rounded-full"
+                width={28}
+                height={28}
+                className="rounded-full"
               />
               <span className="text-sm font-medium">{user.displayName}</span>
             </div>

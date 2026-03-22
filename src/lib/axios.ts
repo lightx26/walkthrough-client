@@ -1,33 +1,25 @@
-import axios, { type InternalAxiosRequestConfig } from "axios";
+import axios from "axios";
+import { toast } from "sonner";
+import { store } from "@/store";
+import { logout } from "@/store/slices/auth.slice";
 
 const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
   headers: { "Content-Type": "application/json" },
+  withCredentials: true,
 });
 
-// Attach Bearer token to every request
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const token = localStorage.getItem("accessToken");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// Token refresh queue to prevent concurrent refresh requests
+// Refresh queue to prevent concurrent refresh attempts
 let isRefreshing = false;
 let failedQueue: Array<{
-  resolve: (token: string) => void;
+  resolve: () => void;
   reject: (error: unknown) => void;
 }> = [];
 
-function processQueue(error: unknown, token: string | null) {
+function processQueue(error: unknown) {
   failedQueue.forEach(({ resolve, reject }) => {
-    if (token) {
-      resolve(token);
-    } else {
-      reject(error);
-    }
+    if (error) reject(error);
+    else resolve();
   });
   failedQueue = [];
 }
@@ -37,7 +29,6 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Only handle 401 errors, skip if already retried or if it's the refresh endpoint
     if (
       error.response?.status !== 401 ||
       originalRequest._retry ||
@@ -46,49 +37,28 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // If a refresh is already in progress, queue this request
     if (isRefreshing) {
-      return new Promise<string>((resolve, reject) => {
+      return new Promise<void>((resolve, reject) => {
         failedQueue.push({ resolve, reject });
-      }).then((token) => {
-        originalRequest.headers.Authorization = `Bearer ${token}`;
-        return apiClient(originalRequest);
-      });
+      }).then(() => apiClient(originalRequest));
     }
 
     originalRequest._retry = true;
     isRefreshing = true;
 
-    const refreshToken = localStorage.getItem("refreshToken");
-
-    if (!refreshToken) {
-      isRefreshing = false;
-      processQueue(error, null);
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      window.location.href = "/login";
-      return Promise.reject(error);
-    }
-
     try {
-      const { data } = await axios.post(
+      await axios.post(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/auth/refresh`,
-        { refreshToken }
+        null,
+        { withCredentials: true }
       );
-
-      const newAccessToken: string = data.data.accessToken;
-      localStorage.setItem("accessToken", newAccessToken);
-      localStorage.setItem("refreshToken", data.data.refreshToken);
-
-      processQueue(null, newAccessToken);
-
-      originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+      processQueue(null);
       return apiClient(originalRequest);
     } catch (refreshError) {
-      processQueue(refreshError, null);
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      window.location.href = "/login";
+      processQueue(refreshError);
+      // Dispatch logout so AuthGuard redirects to /login.
+      store.dispatch(logout());
+      toast.error("Session expired. Please log in again.");
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;

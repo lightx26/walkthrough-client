@@ -10,7 +10,7 @@ function GitHubIcon() {
   );
 }
 
-export function LoginButton() {
+export const LoginButton = () => {
   const handleLogin = () => {
     const state = crypto.randomUUID();
     sessionStorage.setItem("oauth_state", state);
@@ -18,7 +18,7 @@ export function LoginButton() {
     const params = new URLSearchParams({
       client_id: process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID!,
       redirect_uri: process.env.NEXT_PUBLIC_GITHUB_REDIRECT_URI!,
-      scope: "repo user:email",
+      scope: "repo read:org user:email",
       state,
     });
 

@@ -2,9 +2,9 @@
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Header } from "@/components/layout/header";
-import { RepositoryList } from "@/components/github/repository-list";
+import { RepositoryList } from "@/components/github/repo/repository-list";
 
-function DashboardContent() {
+const DashboardContent = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -15,10 +15,12 @@ function DashboardContent() {
   );
 }
 
-export default function HomePage() {
+const HomePage = () => {
   return (
     <AuthGuard>
       <DashboardContent />
     </AuthGuard>
   );
 }
+
+export default HomePage;

@@ -2,18 +2,33 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useIsAuthenticated } from "@/hooks/use-auth";
+import { useIsAuthenticated, useAuthIsLoading } from "@/hooks/use-auth";
 import { LoginButton } from "@/components/auth/login-button";
 
-export default function LoginPage() {
+const LoginPage = () => {
   const isAuthenticated = useIsAuthenticated();
+  const isLoading = useAuthIsLoading();
   const router = useRouter();
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (!isLoading && isAuthenticated) {
       router.replace("/");
     }
-  }, [isAuthenticated, router]);
+  }, [isLoading, isAuthenticated, router]);
+
+  // Wait for session restore to finish before showing the form.
+  // Prevents a flash of the login form for already-authenticated users.
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="size-6 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
@@ -35,3 +50,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+export default LoginPage;
