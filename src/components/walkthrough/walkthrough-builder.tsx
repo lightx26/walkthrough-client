@@ -26,6 +26,7 @@ import { WalkthroughToolbar } from "./walkthrough-toolbar";
 import { UnassignedFilesPanel } from "./unassigned-files-panel";
 import { ChapterList } from "./chapter-list";
 import { AnnotatableDiff } from "./annotatable-diff";
+import { WalkthroughPreview } from "./walkthrough-preview";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -403,55 +404,65 @@ export function WalkthroughBuilder({
         onTogglePreview={() => setIsPreview(!isPreview)}
       />
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="flex gap-4">
-          <UnassignedFilesPanel allFiles={allFiles} chapters={chapters} />
-          <ChapterList
-            chapters={chapters}
-            onUpdateChapter={updateChapter}
-            onDeleteChapter={deleteChapter}
-            onAddChapter={addChapter}
-            onRemoveFile={removeFileFromChapter}
-            onFileClick={handleFileClick}
-            expandedFileTempId={expandedFileTempId}
-          />
-        </div>
-        <DragOverlay>
-          {activeDragId ? (
-            <div className="rounded-md border bg-card px-3 py-2 text-xs shadow-lg">
-              Dragging...
+      {isPreview ? (
+        <WalkthroughPreview
+          title={title}
+          description={description}
+          chapters={chapters}
+        />
+      ) : (
+        <>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDragEnd={handleDragEnd}
+          >
+            <div className="flex gap-4">
+              <UnassignedFilesPanel allFiles={allFiles} chapters={chapters} />
+              <ChapterList
+                chapters={chapters}
+                onUpdateChapter={updateChapter}
+                onDeleteChapter={deleteChapter}
+                onAddChapter={addChapter}
+                onRemoveFile={removeFileFromChapter}
+                onFileClick={handleFileClick}
+                expandedFileTempId={expandedFileTempId}
+              />
             </div>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
+            <DragOverlay>
+              {activeDragId ? (
+                <div className="rounded-md border bg-card px-3 py-2 text-xs shadow-lg">
+                  Dragging...
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
 
-      {/* Expanded file diff with annotations */}
-      {expandedFileTempId && (() => {
-        let expandedFile: BuilderFile | null = null;
-        for (const ch of chapters) {
-          const f = ch.files.find((f) => f.tempId === expandedFileTempId);
-          if (f) { expandedFile = f; break; }
-        }
-        if (!expandedFile) return null;
-        return (
-          <AnnotatableDiff
-            file={expandedFile.fileChange}
-            annotations={expandedFile.annotations}
-            onAddAnnotation={(annotation) =>
-              addAnnotation(expandedFileTempId, annotation)
+          {/* Expanded file diff with annotations */}
+          {expandedFileTempId && (() => {
+            let expandedFile: BuilderFile | null = null;
+            for (const ch of chapters) {
+              const f = ch.files.find((f) => f.tempId === expandedFileTempId);
+              if (f) { expandedFile = f; break; }
             }
-            onRemoveAnnotation={(annotationTempId) =>
-              removeAnnotation(expandedFileTempId, annotationTempId)
-            }
-          />
-        );
-      })()}
+            if (!expandedFile) return null;
+            return (
+              <AnnotatableDiff
+                file={expandedFile.fileChange}
+                annotations={expandedFile.annotations}
+                onAddAnnotation={(annotation) =>
+                  addAnnotation(expandedFileTempId, annotation)
+                }
+                onRemoveAnnotation={(annotationTempId) =>
+                  removeAnnotation(expandedFileTempId, annotationTempId)
+                }
+              />
+            );
+          })()}
+        </>
+      )}
     </div>
   );
 }

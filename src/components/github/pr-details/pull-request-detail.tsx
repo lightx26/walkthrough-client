@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import Link from "next/link";
 import {
   usePullRequest,
   usePullRequestCommits,
   usePullRequestFiles,
   useCommitFiles,
 } from "@/hooks/use-github";
+import { useWalkthroughs } from "@/hooks/use-walkthrough";
 import { getErrorMessage } from "@/lib/error";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +18,7 @@ import { FileDiff } from "../diff/file-diff";
 import { CommitList } from "./commit-list";
 import { FileExplorerSidebar } from "./file-explorer-sidebar";
 import { MergeBranchesBox } from "@/components/github/git-branch";
+import { BookOpen, Plus } from "lucide-react";
 
 interface PullRequestDetailProps {
   owner: string;
@@ -51,8 +54,10 @@ export function PullRequestDetail({
   );
   const { data: commitFilesData, isLoading: commitFilesLoading } =
     useCommitFiles(owner, repo, selectedCommitSha ?? "");
+  const { data: walkthroughsData } = useWalkthroughs(owner, repo, pullNumber);
 
   const pr = prData?.data;
+  const walkthroughs = walkthroughsData?.data.items;
   const commits = commitsData?.data.items;
   const overallFiles = filesData?.data.items;
   const commitFiles = commitFilesData?.data.items;
@@ -161,6 +166,42 @@ export function PullRequestDetail({
           </span>
           <span className="text-green-600 font-medium">+{pr.additions}</span>
           <span className="text-red-600 font-medium">-{pr.deletions}</span>
+        </div>
+      </div>
+
+      {/* Walkthrough Section */}
+      <div className="mx-auto max-w-5xl">
+        <div className="flex items-center gap-3 rounded-lg border bg-card p-3">
+          <BookOpen className="size-4 text-primary" />
+          <span className="text-sm font-medium">Walkthroughs</span>
+          <div className="flex flex-1 items-center gap-2">
+            {walkthroughs && walkthroughs.length > 0 ? (
+              walkthroughs.map((wt) => (
+                <Link
+                  key={wt.id}
+                  href={`/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/${wt.id}`}
+                >
+                  <Badge variant="outline" className="cursor-pointer">
+                    {wt.title || "Untitled"}{" "}
+                    <span className="ml-1 text-muted-foreground">
+                      ({wt.status})
+                    </span>
+                  </Badge>
+                </Link>
+              ))
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                No walkthroughs yet
+              </span>
+            )}
+          </div>
+          <Link
+            href={`/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/new`}
+          >
+            <Button variant="outline" size="sm">
+              <Plus className="mr-1 size-3.5" /> Create Walkthrough
+            </Button>
+          </Link>
         </div>
       </div>
 
