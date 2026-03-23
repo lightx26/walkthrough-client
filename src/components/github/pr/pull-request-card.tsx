@@ -2,9 +2,8 @@ import Link from "next/link";
 import type { PullRequest } from "@/types/github";
 import { Badge } from "@/components/ui/badge";
 import { GithubUser } from "@/components/github/github-user";
-import {GitBranchBox, MergeBranchesBox} from "@/components/github/git-branch";
-import {ArrowBigLeftDash } from "lucide-react";
-
+import { GitBranchBox, MergeBranchesBox } from "@/components/github/git-branch";
+import { ArrowBigLeftDash } from "lucide-react";
 
 interface PullRequestCardProps {
   pr: PullRequest;
@@ -44,11 +43,20 @@ export const PullRequestCard = ({ pr, owner, repo }: PullRequestCardProps) => {
               </span>
               <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                 #{pr.number} opened {createdAt} by{" "}
-                <GithubUser login={pr.author.login} avatarUrl={pr.author.avatarUrl} />
+                <GithubUser
+                  login={pr.author.login}
+                  avatarUrl={pr.author.avatarUrl}
+                />
               </p>
             </div>
             <Badge
-              variant={isMerged ? "default" : pr.state === "open" ? "outline" : "secondary"}
+              variant={
+                isMerged
+                  ? "default"
+                  : pr.state === "open"
+                    ? "outline"
+                    : "secondary"
+              }
               className="shrink-0"
             >
               {isMerged ? "Merged" : pr.state === "open" ? "Open" : "Closed"}
@@ -56,10 +64,13 @@ export const PullRequestCard = ({ pr, owner, repo }: PullRequestCardProps) => {
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <MergeBranchesBox headBranchName={pr.head.ref} baseBranchName={pr.base.ref} />
+            <MergeBranchesBox
+              headBranchName={pr.head.ref}
+              baseBranchName={pr.base.ref}
+            />
           </div>
         </div>
       </div>
     </Link>
   );
-}
+};

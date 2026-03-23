@@ -15,8 +15,13 @@ interface PullRequestListProps {
 export const PullRequestList = ({ owner, repo }: PullRequestListProps) => {
   const [state, setState] = useState<"open" | "closed" | "all">("open");
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError, error } = usePullRequests(owner, repo, state, page);
-  
+  const { data, isLoading, isError, error } = usePullRequests(
+    owner,
+    repo,
+    state,
+    page,
+  );
+
   const prs = data?.data.items;
 
   return (
@@ -82,4 +87,4 @@ export const PullRequestList = ({ owner, repo }: PullRequestListProps) => {
       )}
     </div>
   );
-}
+};

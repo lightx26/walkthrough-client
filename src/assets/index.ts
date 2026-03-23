@@ -1,3 +1,3 @@
 export const icons = {
-    gitBranchIcon: "./icons/git-branch-icon.svg",
-}
+  gitBranchIcon: "./icons/git-branch-icon.svg",
+};

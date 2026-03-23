@@ -34,7 +34,7 @@ const PullsContent = ({ params }: PullsPageProps) => {
       </main>
     </div>
   );
-}
+};
 
 const PullsPage = (props: PullsPageProps) => {
   return (
@@ -42,6 +42,6 @@ const PullsPage = (props: PullsPageProps) => {
       <PullsContent {...props} />
     </AuthGuard>
   );
-}
+};
 
 export default PullsPage;

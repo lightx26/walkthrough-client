@@ -58,16 +58,16 @@
   --popover-foreground: oklch(0.18 0.01 264);
 
   /* Indigo primary */
-  --primary: oklch(0.50 0.22 264);
+  --primary: oklch(0.5 0.22 264);
   --primary-foreground: oklch(0.99 0 0);
 
   /* Light indigo tints for secondary / muted / accent */
   --secondary: oklch(0.94 0.03 264);
-  --secondary-foreground: oklch(0.30 0.12 264);
+  --secondary-foreground: oklch(0.3 0.12 264);
   --muted: oklch(0.94 0.02 264);
   --muted-foreground: oklch(0.52 0.06 264);
   --accent: oklch(0.92 0.04 264);
-  --accent-foreground: oklch(0.30 0.12 264);
+  --accent-foreground: oklch(0.3 0.12 264);
 
   /* Destructive – red */
   --destructive: oklch(0.577 0.245 27.325);
@@ -75,7 +75,7 @@
   /* Borders and inputs */
   --border: oklch(0.88 0.02 264);
   --input: oklch(0.88 0.02 264);
-  --ring: oklch(0.50 0.22 264);
+  --ring: oklch(0.5 0.22 264);
 
   /* Border radius — slightly more rounded than default */
   --radius: 0.5rem;
@@ -84,18 +84,18 @@
   --chart-1: oklch(0.55 0.22 264);
   --chart-2: oklch(0.64 0.19 280);
   --chart-3: oklch(0.72 0.14 295);
-  --chart-4: oklch(0.50 0.20 245);
+  --chart-4: oklch(0.5 0.2 245);
   --chart-5: oklch(0.43 0.23 264);
 
   /* Sidebar */
   --sidebar: oklch(0.97 0.01 264);
   --sidebar-foreground: oklch(0.18 0.01 264);
-  --sidebar-primary: oklch(0.50 0.22 264);
+  --sidebar-primary: oklch(0.5 0.22 264);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.92 0.04 264);
-  --sidebar-accent-foreground: oklch(0.30 0.12 264);
+  --sidebar-accent-foreground: oklch(0.3 0.12 264);
   --sidebar-border: oklch(0.88 0.02 264);
-  --sidebar-ring: oklch(0.50 0.22 264);
+  --sidebar-ring: oklch(0.5 0.22 264);
 }
 
 /* ─── Dark mode ───────────────────────────────────── */
@@ -111,12 +111,12 @@
 
   /* Brighter indigo on dark backgrounds */
   --primary: oklch(0.65 0.22 264);
-  --primary-foreground: oklch(0.10 0.02 264);
+  --primary-foreground: oklch(0.1 0.02 264);
 
   --secondary: oklch(0.24 0.04 264);
   --secondary-foreground: oklch(0.94 0.01 264);
   --muted: oklch(0.22 0.03 264);
-  --muted-foreground: oklch(0.60 0.06 264);
+  --muted-foreground: oklch(0.6 0.06 264);
   --accent: oklch(0.26 0.05 264);
   --accent-foreground: oklch(0.94 0.01 264);
 
@@ -127,15 +127,15 @@
   --ring: oklch(0.65 0.22 264);
 
   --chart-1: oklch(0.65 0.22 264);
-  --chart-2: oklch(0.70 0.18 280);
+  --chart-2: oklch(0.7 0.18 280);
   --chart-3: oklch(0.76 0.13 295);
-  --chart-4: oklch(0.60 0.20 245);
+  --chart-4: oklch(0.6 0.2 245);
   --chart-5: oklch(0.55 0.24 264);
 
   --sidebar: oklch(0.175 0.025 264);
   --sidebar-foreground: oklch(0.94 0.01 264);
   --sidebar-primary: oklch(0.65 0.22 264);
-  --sidebar-primary-foreground: oklch(0.10 0.02 264);
+  --sidebar-primary-foreground: oklch(0.1 0.02 264);
   --sidebar-accent: oklch(0.26 0.05 264);
   --sidebar-accent-foreground: oklch(0.94 0.01 264);
   --sidebar-border: oklch(1 0 0 / 8%);
@@ -148,10 +148,14 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+      sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   }
   html {
     @apply font-sans;

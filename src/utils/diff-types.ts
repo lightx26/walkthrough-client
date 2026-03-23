@@ -1,4 +1,3 @@
-
 /** Represents a single parsed line from a unified diff patch. */
 export interface ParsedLine {
   /** "add" = green (+), "delete" = red (−), "context" = unchanged, "header" = @@ hunk header */
@@ -48,4 +47,3 @@ export function parsePatch(patch: string): ParsedLine[] {
 
   return lines;
 }
-

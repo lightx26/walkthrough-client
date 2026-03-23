@@ -43,4 +43,3 @@ export function DiffTable({ lines, highlighted }: DiffTableProps) {
     </div>
   );
 }
-

@@ -31,4 +31,4 @@ export const LoginButton = () => {
       Sign in with GitHub
     </Button>
   );
-}
+};

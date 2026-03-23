@@ -1,10 +1,3 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// diff-highlighted-line.tsx
-// Renders a single diff line with Shiki syntax-highlighted tokens.
-// When tokens are not yet available (e.g. Shiki is still loading) the parent
-// component is responsible for falling back to plain text.
-// ─────────────────────────────────────────────────────────────────────────────
-
 import type { CSSProperties } from "react";
 import type { ThemedToken } from "shiki";
 
@@ -22,7 +15,6 @@ interface HighlightedLineProps {
 export function HighlightedLine({ tokens, prefix }: HighlightedLineProps) {
   return (
     <>
-      {/* Diff gutter character (+/-/space) shown before the code */}
       {prefix}
 
       {tokens.map((token, i) => {
@@ -50,4 +42,3 @@ export function HighlightedLine({ tokens, prefix }: HighlightedLineProps) {
     </>
   );
 }
-

@@ -19,11 +19,17 @@ export function FileSummary({ files }: { files: FileChange[] }) {
       <div className="space-y-1">
         {files.map((file) => (
           <div key={file.filename} className="flex items-center gap-2 text-xs">
-            <span className={`size-2 shrink-0 rounded-full ${statusDotColors[file.status] ?? "bg-muted-foreground"}`} />
+            <span
+              className={`size-2 shrink-0 rounded-full ${statusDotColors[file.status] ?? "bg-muted-foreground"}`}
+            />
             <span className="truncate font-mono">{file.filename}</span>
             <span className="ml-auto shrink-0 text-muted-foreground">
-              {file.additions > 0 && <span className="text-green-600">+{file.additions} </span>}
-              {file.deletions > 0 && <span className="text-red-600">-{file.deletions}</span>}
+              {file.additions > 0 && (
+                <span className="text-green-600">+{file.additions} </span>
+              )}
+              {file.deletions > 0 && (
+                <span className="text-red-600">-{file.deletions}</span>
+              )}
             </span>
           </div>
         ))}

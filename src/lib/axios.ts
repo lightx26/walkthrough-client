@@ -50,7 +50,7 @@ apiClient.interceptors.response.use(
       await axios.post(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/auth/refresh`,
         null,
-        { withCredentials: true }
+        { withCredentials: true },
       );
       processQueue(null);
       return apiClient(originalRequest);
@@ -63,7 +63,7 @@ apiClient.interceptors.response.use(
     } finally {
       isRefreshing = false;
     }
-  }
+  },
 );
 
 export default apiClient;

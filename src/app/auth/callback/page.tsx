@@ -13,7 +13,7 @@ const LoadingSpinner = () => {
       </div>
     </div>
   );
-}
+};
 
 const CallbackHandler = () => {
   const searchParams = useSearchParams();
@@ -64,7 +64,7 @@ const CallbackHandler = () => {
   }
 
   return <LoadingSpinner />;
-}
+};
 
 const AuthCallbackPage = () => {
   return (
@@ -72,6 +72,6 @@ const AuthCallbackPage = () => {
       <CallbackHandler />
     </Suspense>
   );
-}
+};
 
 export default AuthCallbackPage;

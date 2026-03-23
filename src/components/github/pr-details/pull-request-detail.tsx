@@ -15,7 +15,7 @@ import { GithubUser } from "@/components/github/github-user";
 import { FileDiff } from "../diff/file-diff";
 import { CommitList } from "./commit-list";
 import { FileExplorerSidebar } from "./file-explorer-sidebar";
-import {MergeBranchesBox} from "@/components/github/git-branch";
+import { MergeBranchesBox } from "@/components/github/git-branch";
 
 interface PullRequestDetailProps {
   owner: string;
@@ -25,19 +25,32 @@ interface PullRequestDetailProps {
 
 type ViewMode = "overall" | "commits";
 
-export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetailProps) {
+export function PullRequestDetail({
+  owner,
+  repo,
+  pullNumber,
+}: PullRequestDetailProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("overall");
-  const [selectedCommitSha, setSelectedCommitSha] = useState<string | null>(null);
+  const [selectedCommitSha, setSelectedCommitSha] = useState<string | null>(
+    null,
+  );
   const [activeFile, setActiveFile] = useState<string | null>(null);
 
-  const { data: prData, isLoading: prLoading, isError: prError, error: prErr } = usePullRequest(owner, repo, pullNumber);
-  const { data: commitsData, isLoading: commitsLoading } = usePullRequestCommits(owner, repo, pullNumber);
-  const { data: filesData, isLoading: filesLoading } = usePullRequestFiles(owner, repo, pullNumber);
-  const { data: commitFilesData, isLoading: commitFilesLoading } = useCommitFiles(
+  const {
+    data: prData,
+    isLoading: prLoading,
+    isError: prError,
+    error: prErr,
+  } = usePullRequest(owner, repo, pullNumber);
+  const { data: commitsData, isLoading: commitsLoading } =
+    usePullRequestCommits(owner, repo, pullNumber);
+  const { data: filesData, isLoading: filesLoading } = usePullRequestFiles(
     owner,
     repo,
-    selectedCommitSha ?? ""
+    pullNumber,
   );
+  const { data: commitFilesData, isLoading: commitFilesLoading } =
+    useCommitFiles(owner, repo, selectedCommitSha ?? "");
 
   const pr = prData?.data;
   const commits = commitsData?.data.items;
@@ -70,7 +83,8 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
   });
 
   const activeFiles = viewMode === "overall" ? overallFiles : commitFiles;
-  const activeFilesLoading = viewMode === "overall" ? filesLoading : commitFilesLoading;
+  const activeFilesLoading =
+    viewMode === "overall" ? filesLoading : commitFilesLoading;
 
   return (
     <div className="space-y-6">
@@ -79,24 +93,44 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
         <div className="flex items-start gap-3">
           <div
             className={`mt-1.5 size-4 shrink-0 rounded-full ${
-              isMerged ? "bg-purple-500" : pr.state === "open" ? "bg-green-500" : "bg-red-500"
+              isMerged
+                ? "bg-purple-500"
+                : pr.state === "open"
+                  ? "bg-green-500"
+                  : "bg-red-500"
             }`}
           />
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold leading-tight">
               {pr.title}{" "}
-              <span className="font-normal text-muted-foreground">#{pr.number}</span>
+              <span className="font-normal text-muted-foreground">
+                #{pr.number}
+              </span>
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant={isMerged ? "default" : pr.state === "open" ? "outline" : "secondary"}>
+              <Badge
+                variant={
+                  isMerged
+                    ? "default"
+                    : pr.state === "open"
+                      ? "outline"
+                      : "secondary"
+                }
+              >
                 {isMerged ? "Merged" : pr.state === "open" ? "Open" : "Closed"}
               </Badge>
-              <GithubUser login={pr.author.login} avatarUrl={pr.author.avatarUrl} />
+              <GithubUser
+                login={pr.author.login}
+                avatarUrl={pr.author.avatarUrl}
+              />
               <span>opened {createdAt}</span>
               {/*<span className="font-mono text-xs">*/}
               {/*  {pr.base.ref} &larr; {pr.head.ref}*/}
               {/*</span>*/}
-              <MergeBranchesBox baseBranchName={pr.base.ref} headBranchName={pr.head.ref} />
+              <MergeBranchesBox
+                baseBranchName={pr.base.ref}
+                headBranchName={pr.head.ref}
+              />
             </div>
           </div>
           <a
@@ -119,8 +153,12 @@ export function PullRequestDetail({ owner, repo, pullNumber }: PullRequestDetail
 
         {/* Stats */}
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          <span>{pr.commits} commit{pr.commits !== 1 ? "s" : ""}</span>
-          <span>{pr.changedFiles} file{pr.changedFiles !== 1 ? "s" : ""} changed</span>
+          <span>
+            {pr.commits} commit{pr.commits !== 1 ? "s" : ""}
+          </span>
+          <span>
+            {pr.changedFiles} file{pr.changedFiles !== 1 ? "s" : ""} changed
+          </span>
           <span className="text-green-600 font-medium">+{pr.additions}</span>
           <span className="text-red-600 font-medium">-{pr.deletions}</span>
         </div>

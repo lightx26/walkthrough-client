@@ -12,7 +12,6 @@ export interface ErrorResponse extends ApiResponse {
   errors?: Record<string, string>;
 }
 
-
 export interface ListData<T> {
   items: T[];
 }

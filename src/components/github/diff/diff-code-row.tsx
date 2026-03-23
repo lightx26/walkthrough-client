@@ -72,4 +72,3 @@ export function DiffCodeRow({ line, tokens }: DiffCodeRowProps) {
     </tr>
   );
 }
-

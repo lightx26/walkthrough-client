@@ -7,7 +7,6 @@ interface GithubUserProps {
 }
 
 export function GithubUser({ login, avatarUrl }: GithubUserProps) {
-
   const openProfile = (e: React.MouseEvent<HTMLSpanElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -15,7 +14,10 @@ export function GithubUser({ login, avatarUrl }: GithubUserProps) {
   };
 
   return (
-    <span className="inline-flex items-center gap-1 hover:underline" onClick={openProfile}>
+    <span
+      className="inline-flex items-center gap-1 hover:underline"
+      onClick={openProfile}
+    >
       <Avatar size="sm">
         <AvatarImage src={avatarUrl} alt={login} />
         <AvatarFallback>{login[0].toUpperCase()}</AvatarFallback>

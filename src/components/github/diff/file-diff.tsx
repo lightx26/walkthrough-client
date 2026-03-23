@@ -20,7 +20,10 @@ import { DiffTable } from "./diff-table";
 function buildHighlightMap(
   lines: ReturnType<typeof parsePatch>,
   lang: string,
-  highlightCode: (code: string, lang: string) => { lines: ThemedToken[][] } | null
+  highlightCode: (
+    code: string,
+    lang: string,
+  ) => { lines: ThemedToken[][] } | null,
 ): Map<number, ThemedToken[]> | null {
   // Collect new-side lines: context + added
   const newSideLines: { index: number; content: string }[] = [];
@@ -39,11 +42,11 @@ function buildHighlightMap(
 
   const newResult = highlightCode(
     newSideLines.map((l) => l.content).join("\n"),
-    lang
+    lang,
   );
   const oldResult = highlightCode(
     oldSideLines.map((l) => l.content).join("\n"),
-    lang
+    lang,
   );
 
   if (!newResult && !oldResult) return null;
@@ -81,7 +84,7 @@ export function FileDiff({ file }: { file: FileChange }) {
   // Parse the raw unified-diff patch into typed lines once per file
   const lines = useMemo(
     () => (file.patch ? parsePatch(file.patch) : null),
-    [file.patch]
+    [file.patch],
   );
 
   // Syntax highlighting

@@ -13,7 +13,11 @@ interface FileExplorerSidebarProps {
   onFileClick: (filename: string) => void;
 }
 
-export function FileExplorerSidebar({ files, activeFile, onFileClick }: FileExplorerSidebarProps) {
+export function FileExplorerSidebar({
+  files,
+  activeFile,
+  onFileClick,
+}: FileExplorerSidebarProps) {
   const tree = buildFileTree(files);
 
   return (
@@ -62,7 +66,10 @@ function TreeNodeView({
           {expanded ? (
             <ChevronDown size={12} className="shrink-0 text-muted-foreground" />
           ) : (
-            <ChevronRight size={12} className="shrink-0 text-muted-foreground" />
+            <ChevronRight
+              size={12}
+              className="shrink-0 text-muted-foreground"
+            />
           )}
           {expanded ? (
             <FolderOpen size={14} className="shrink-0 text-muted-foreground" />
@@ -105,8 +112,12 @@ function TreeNodeView({
       />
       <span className="truncate font-mono">{node.name}</span>
       <span className="ml-auto flex shrink-0 gap-1 text-[10px]">
-        {file.additions > 0 && <span className="text-green-600">+{file.additions}</span>}
-        {file.deletions > 0 && <span className="text-red-600">-{file.deletions}</span>}
+        {file.additions > 0 && (
+          <span className="text-green-600">+{file.additions}</span>
+        )}
+        {file.deletions > 0 && (
+          <span className="text-red-600">-{file.deletions}</span>
+        )}
       </span>
     </button>
   );

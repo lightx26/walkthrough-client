@@ -13,7 +13,7 @@ const DashboardContent = () => {
       </main>
     </div>
   );
-}
+};
 
 const HomePage = () => {
   return (
@@ -21,6 +21,6 @@ const HomePage = () => {
       <DashboardContent />
     </AuthGuard>
   );
-}
+};
 
 export default HomePage;

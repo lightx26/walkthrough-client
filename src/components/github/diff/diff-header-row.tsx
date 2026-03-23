@@ -22,4 +22,3 @@ export function DiffHeaderRow({ content }: DiffHeaderRowProps) {
     </tr>
   );
 }
-

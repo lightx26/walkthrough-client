@@ -61,7 +61,8 @@ function flattenSingleChildDirs(nodes: FileTreeNode[]): FileTreeNode[] {
     }
     return {
       ...node,
-      children: node.children.length > 0 ? flattenSingleChildDirs(node.children) : [],
+      children:
+        node.children.length > 0 ? flattenSingleChildDirs(node.children) : [],
     };
   });
 }

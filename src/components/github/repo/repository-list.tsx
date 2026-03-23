@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { RepositoryCard } from "./repository-card";
 import { RepositoryListSkeleton } from "./repository-list-skeleton";
 
-
 export const RepositoryList = () => {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
@@ -23,7 +22,7 @@ export const RepositoryList = () => {
   const { data, isLoading, isError, error, isFetching } = useRepositories(
     effectivePage,
     perPage,
-    debouncedSearch
+    debouncedSearch,
   );
 
   const repos = data?.data.items;
@@ -96,7 +95,9 @@ export const RepositoryList = () => {
           >
             Previous
           </Button>
-          <span className="text-sm text-muted-foreground">Page {effectivePage}</span>
+          <span className="text-sm text-muted-foreground">
+            Page {effectivePage}
+          </span>
           <Button
             variant="outline"
             size="sm"
@@ -109,4 +110,4 @@ export const RepositoryList = () => {
       )}
     </div>
   );
-}
+};

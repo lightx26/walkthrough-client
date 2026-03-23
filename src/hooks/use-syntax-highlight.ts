@@ -65,7 +65,7 @@ function getHighlighter(): Promise<HighlighterCore> {
       createHighlighter({
         themes: ["github-light", "github-dark"],
         langs: [],
-      })
+      }),
     );
   }
   return highlighterPromise;
@@ -114,7 +114,7 @@ export function useSyntaxHighlight() {
         return null;
       }
     },
-    [highlighter]
+    [highlighter],
   );
 
   return { highlightCode, isReady: !!highlighter };

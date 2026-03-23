@@ -4,7 +4,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "@/store";
-import { setCredentials, logout as logoutAction } from "@/store/slices/auth.slice";
+import {
+  setCredentials,
+  logout as logoutAction,
+} from "@/store/slices/auth.slice";
 import { authService } from "@/services/auth.service";
 import { getErrorMessage } from "@/lib/error";
 

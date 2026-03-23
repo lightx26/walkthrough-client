@@ -9,7 +9,11 @@ interface CommitListProps {
   onSelectCommit: (sha: string) => void;
 }
 
-export const CommitList = ({ commits, selectedSha, onSelectCommit }: CommitListProps) => {
+export const CommitList = ({
+  commits,
+  selectedSha,
+  onSelectCommit,
+}: CommitListProps) => {
   return (
     <div className="space-y-1">
       {commits.map((commit) => {
@@ -30,10 +34,14 @@ export const CommitList = ({ commits, selectedSha, onSelectCommit }: CommitListP
           >
             <Avatar size="sm" className="mt-0.5 shrink-0">
               {commit.author.avatarUrl && (
-                <AvatarImage src={commit.author.avatarUrl} alt={commit.author.login ?? commit.author.name} />
+                <AvatarImage
+                  src={commit.author.avatarUrl}
+                  alt={commit.author.login ?? commit.author.name}
+                />
               )}
               <AvatarFallback>
-                {(commit.author.login ?? commit.author.name)?.[0]?.toUpperCase() ?? "?"}
+                {(commit.author.login ??
+                  commit.author.name)?.[0]?.toUpperCase() ?? "?"}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
@@ -51,4 +59,4 @@ export const CommitList = ({ commits, selectedSha, onSelectCommit }: CommitListP
       })}
     </div>
   );
-}
+};

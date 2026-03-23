@@ -6,7 +6,8 @@ import { githubService } from "@/services/github.service";
 export function useRepositories(page = 1, perPage = 30, q = "") {
   return useQuery({
     queryKey: ["repositories", page, perPage, q],
-    queryFn: () => githubService.getRepositories(page, perPage, "updated", q || undefined),
+    queryFn: () =>
+      githubService.getRepositories(page, perPage, "updated", q || undefined),
   });
 }
 
@@ -15,11 +16,12 @@ export function usePullRequests(
   repo: string,
   state = "open",
   page = 1,
-  perPage = 30
+  perPage = 30,
 ) {
   return useQuery({
     queryKey: ["pullRequests", owner, repo, state, page, perPage],
-    queryFn: () => githubService.getPullRequests(owner, repo, state, page, perPage),
+    queryFn: () =>
+      githubService.getPullRequests(owner, repo, state, page, perPage),
     enabled: !!owner && !!repo,
   });
 }
@@ -27,7 +29,7 @@ export function usePullRequests(
 export function usePullRequest(
   owner: string,
   repo: string,
-  pullNumber: number
+  pullNumber: number,
 ) {
   return useQuery({
     queryKey: ["pullRequest", owner, repo, pullNumber],
@@ -39,7 +41,7 @@ export function usePullRequest(
 export function usePullRequestCommits(
   owner: string,
   repo: string,
-  pullNumber: number
+  pullNumber: number,
 ) {
   return useQuery({
     queryKey: ["pullRequestCommits", owner, repo, pullNumber],
@@ -51,7 +53,7 @@ export function usePullRequestCommits(
 export function usePullRequestFiles(
   owner: string,
   repo: string,
-  pullNumber: number
+  pullNumber: number,
 ) {
   return useQuery({
     queryKey: ["pullRequestFiles", owner, repo, pullNumber],
@@ -60,11 +62,7 @@ export function usePullRequestFiles(
   });
 }
 
-export function useCommitFiles(
-  owner: string,
-  repo: string,
-  commitSha: string
-) {
+export function useCommitFiles(owner: string, repo: string, commitSha: string) {
   return useQuery({
     queryKey: ["commitFiles", owner, repo, commitSha],
     queryFn: () => githubService.getCommitFiles(owner, repo, commitSha),

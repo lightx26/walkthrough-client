@@ -20,7 +20,11 @@ interface DiffFileHeaderProps {
  * Clickable header bar for a single file diff.
  * Uses a <button> so it is keyboard-accessible and semantically correct.
  */
-export function DiffFileHeader({ file, expanded, onToggle }: DiffFileHeaderProps) {
+export function DiffFileHeader({
+  file,
+  expanded,
+  onToggle,
+}: DiffFileHeaderProps) {
   return (
     <button
       type="button"
@@ -70,4 +74,3 @@ export function DiffFileHeader({ file, expanded, onToggle }: DiffFileHeaderProps
     </button>
   );
 }
-

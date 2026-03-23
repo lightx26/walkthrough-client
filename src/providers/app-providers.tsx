@@ -4,7 +4,12 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Provider } from "react-redux";
 import axios from "axios";
-import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  QueryCache,
+  MutationCache,
+} from "@tanstack/react-query";
 import { toast, Toaster } from "sonner";
 import { store } from "@/store";
 import { useAppDispatch } from "@/store";
