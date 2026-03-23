@@ -25,6 +25,7 @@ import type { FileChange } from "@/types/github";
 import { WalkthroughToolbar } from "./walkthrough-toolbar";
 import { UnassignedFilesPanel } from "./unassigned-files-panel";
 import { ChapterList } from "./chapter-list";
+import { AnnotatableDiff } from "./annotatable-diff";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -429,9 +430,28 @@ export function WalkthroughBuilder({
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      {/* Expanded file diff with annotations */}
+      {expandedFileTempId && (() => {
+        let expandedFile: BuilderFile | null = null;
+        for (const ch of chapters) {
+          const f = ch.files.find((f) => f.tempId === expandedFileTempId);
+          if (f) { expandedFile = f; break; }
+        }
+        if (!expandedFile) return null;
+        return (
+          <AnnotatableDiff
+            file={expandedFile.fileChange}
+            annotations={expandedFile.annotations}
+            onAddAnnotation={(annotation) =>
+              addAnnotation(expandedFileTempId, annotation)
+            }
+            onRemoveAnnotation={(annotationTempId) =>
+              removeAnnotation(expandedFileTempId, annotationTempId)
+            }
+          />
+        );
+      })()}
     </div>
   );
 }
-
-// Re-export for use in annotation system (step 5)
-export type { WalkthroughBuilderProps };
