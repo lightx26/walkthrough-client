@@ -1,0 +1,112 @@
+import type { FileChange } from "./github";
+
+// ── Request types (sent to backend) ──
+
+export interface CreateWalkthroughRequest {
+  owner: string;
+  repo: string;
+  prNumber: number;
+  title: string;
+  description?: string;
+  chapters: ChapterRequest[];
+}
+
+export interface UpdateWalkthroughRequest {
+  title: string;
+  description?: string;
+  status: "draft" | "published";
+  chapters: ChapterRequest[];
+}
+
+export interface ChapterRequest {
+  title: string;
+  description?: string;
+  files: WalkthroughFileRequest[];
+}
+
+export interface WalkthroughFileRequest {
+  filename: string;
+  fileSha: string;
+  fileStatus: string;
+  annotations: AnnotationRequest[];
+}
+
+export interface AnnotationRequest {
+  startLine: number;
+  endLine: number;
+  lineSide: "new" | "old";
+  content: string;
+}
+
+// ── Response types (received from backend) ──
+
+export interface Walkthrough {
+  id: string;
+  title: string;
+  description: string | null;
+  status: "draft" | "published";
+  owner: string;
+  repo: string;
+  prNumber: number;
+  chapters: Chapter[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WalkthroughSummary {
+  id: string;
+  title: string;
+  status: "draft" | "published";
+  chapterCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Chapter {
+  id: string;
+  title: string;
+  description: string | null;
+  sortOrder: number;
+  files: WalkthroughFile[];
+}
+
+export interface WalkthroughFile {
+  id: string;
+  filename: string;
+  fileSha: string;
+  fileStatus: string;
+  sortOrder: number;
+  annotations: Annotation[];
+}
+
+export interface Annotation {
+  id: string;
+  startLine: number;
+  endLine: number;
+  lineSide: "new" | "old";
+  content: string;
+  sortOrder: number;
+}
+
+// ── Builder-local types (client-side state) ──
+
+export interface BuilderChapter {
+  tempId: string;
+  title: string;
+  description: string;
+  files: BuilderFile[];
+}
+
+export interface BuilderFile {
+  tempId: string;
+  fileChange: FileChange;
+  annotations: BuilderAnnotation[];
+}
+
+export interface BuilderAnnotation {
+  tempId: string;
+  startLine: number;
+  endLine: number;
+  lineSide: "new" | "old";
+  content: string;
+}
