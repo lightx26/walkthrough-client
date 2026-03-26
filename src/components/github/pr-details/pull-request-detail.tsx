@@ -9,6 +9,7 @@ import {
   useCommitFiles,
 } from "@/hooks/use-github";
 import { useWalkthroughs } from "@/hooks/use-walkthrough";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { getErrorMessage } from "@/lib/error";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -55,9 +56,11 @@ export function PullRequestDetail({
   const { data: commitFilesData, isLoading: commitFilesLoading } =
     useCommitFiles(owner, repo, selectedCommitSha ?? "");
   const { data: walkthroughsData } = useWalkthroughs(owner, repo, pullNumber);
+  const currentUser = useCurrentUser();
 
   const pr = prData?.data;
   const walkthroughs = walkthroughsData?.data.items;
+  const isPrOwner = pr && currentUser && pr.author.login === currentUser.username;
   const commits = commitsData?.data.items;
   const overallFiles = filesData?.data.items;
   const commitFiles = commitFilesData?.data.items;
@@ -195,13 +198,15 @@ export function PullRequestDetail({
               </span>
             )}
           </div>
-          <Link
-            href={`/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/new`}
-          >
-            <Button variant="outline" size="sm">
-              <Plus className="mr-1 size-3.5" /> Create Walkthrough
-            </Button>
-          </Link>
+          {isPrOwner && (
+            <Link
+              href={`/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/new`}
+            >
+              <Button variant="outline" size="sm">
+                <Plus className="mr-1 size-3.5" /> Create Walkthrough
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
 
