@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLoginWithGitHub } from "@/hooks/use-auth";
 
-const LoadingSpinner = () => {
+function LoadingSpinner() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="space-y-3 text-center">
@@ -13,9 +13,9 @@ const LoadingSpinner = () => {
       </div>
     </div>
   );
-};
+}
 
-const CallbackHandler = () => {
+function CallbackHandler() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const loginMutation = useLoginWithGitHub();
@@ -64,14 +64,14 @@ const CallbackHandler = () => {
   }
 
   return <LoadingSpinner />;
-};
+}
 
-const AuthCallbackPage = () => {
+function AuthCallbackPage() {
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <CallbackHandler />
     </Suspense>
   );
-};
+}
 
 export default AuthCallbackPage;

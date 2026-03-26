@@ -10,7 +10,7 @@ interface PullsPageProps {
   params: Promise<{ owner: string; repo: string }>;
 }
 
-const PullsContent = ({ params }: PullsPageProps) => {
+function PullsContent({ params }: PullsPageProps) {
   const { owner, repo } = use(params);
 
   return (
@@ -34,14 +34,14 @@ const PullsContent = ({ params }: PullsPageProps) => {
       </main>
     </div>
   );
-};
+}
 
-const PullsPage = (props: PullsPageProps) => {
+function PullsPage(props: PullsPageProps) {
   return (
     <AuthGuard>
       <PullsContent {...props} />
     </AuthGuard>
   );
-};
+}
 
 export default PullsPage;

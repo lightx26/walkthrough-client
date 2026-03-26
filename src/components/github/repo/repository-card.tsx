@@ -1,9 +1,10 @@
 import type { Repository } from "@/types/github";
 import { formatRelativeDate } from "@/utils/date-diff";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 
-const LanguageDot = ({ language }: { language: string }) => {
+function LanguageDot({ language }: { language: string }) {
   // A small set of common language colors
   const colors: Record<string, string> = {
     TypeScript: "bg-blue-500",
@@ -20,10 +21,14 @@ const LanguageDot = ({ language }: { language: string }) => {
     Kotlin: "bg-purple-500",
   };
   const dot = colors[language] ?? "bg-primary";
-  return <span className={`size-2.5 rounded-full ${dot}`} />;
-};
+  return <span className={cn("size-2.5 rounded-full", dot)} />;
+}
 
-export const RepositoryCard = ({ repo }: { repo: Repository }) => {
+interface RepositoryCardProps {
+  repo: Repository;
+}
+
+export function RepositoryCard({ repo }: RepositoryCardProps) {
   return (
     <Link
       href={`/repos/${repo.owner.login}/${repo.name}/pulls`}
@@ -92,4 +97,4 @@ export const RepositoryCard = ({ repo }: { repo: Repository }) => {
       </div>
     </Link>
   );
-};
+}

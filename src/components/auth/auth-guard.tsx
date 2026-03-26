@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useIsAuthenticated, useAuthIsLoading } from "@/hooks/use-auth";
 
-export const AuthGuard = ({ children }: { children: React.ReactNode }) => {
+export function AuthGuard({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useIsAuthenticated();
   const isLoading = useAuthIsLoading();
   const router = useRouter();
@@ -24,4 +24,4 @@ export const AuthGuard = ({ children }: { children: React.ReactNode }) => {
   }
 
   return <>{children}</>;
-};
+}

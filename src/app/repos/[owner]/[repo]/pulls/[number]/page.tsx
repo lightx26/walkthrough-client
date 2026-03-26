@@ -10,7 +10,7 @@ interface PullRequestPageProps {
   params: Promise<{ owner: string; repo: string; number: string }>;
 }
 
-const PullRequestContent = ({ params }: PullRequestPageProps) => {
+function PullRequestContent({ params }: PullRequestPageProps) {
   const { owner, repo, number } = use(params);
   const pullNumber = parseInt(number, 10);
 
@@ -39,14 +39,14 @@ const PullRequestContent = ({ params }: PullRequestPageProps) => {
       </main>
     </div>
   );
-};
+}
 
-const PullRequestPage = (props: PullRequestPageProps) => {
+function PullRequestPage(props: PullRequestPageProps) {
   return (
     <AuthGuard>
       <PullRequestContent {...props} />
     </AuthGuard>
   );
-};
+}
 
 export default PullRequestPage;

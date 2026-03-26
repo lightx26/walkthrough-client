@@ -1,6 +1,7 @@
 "use client";
 
 import type { Commit } from "@/types/github";
+import { cn } from "@/lib/utils";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 interface CommitListProps {
@@ -9,11 +10,11 @@ interface CommitListProps {
   onSelectCommit: (sha: string) => void;
 }
 
-export const CommitList = ({
+export function CommitList({
   commits,
   selectedSha,
   onSelectCommit,
-}: CommitListProps) => {
+}: CommitListProps) {
   return (
     <div className="space-y-1">
       {commits.map((commit) => {
@@ -28,9 +29,10 @@ export const CommitList = ({
             type="button"
             key={commit.sha}
             onClick={() => onSelectCommit(commit.sha)}
-            className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors hover:bg-muted/50 ${
-              selectedSha === commit.sha ? "border-primary bg-muted/50" : ""
-            }`}
+            className={cn(
+              "flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors hover:bg-muted/50",
+              selectedSha === commit.sha && "border-primary bg-muted/50",
+            )}
           >
             <Avatar size="sm" className="mt-0.5 shrink-0">
               {commit.author.avatarUrl && (
@@ -59,4 +61,4 @@ export const CommitList = ({
       })}
     </div>
   );
-};
+}

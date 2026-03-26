@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const RepositoryListSkeleton = () => {
+export function RepositoryListSkeleton() {
   return (
     <div className="space-y-2">
       {Array.from({ length: 6 }).map((_, i) => (
@@ -19,4 +19,4 @@ export const RepositoryListSkeleton = () => {
       ))}
     </div>
   );
-};
+}

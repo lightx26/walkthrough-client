@@ -10,7 +10,7 @@ interface NewWalkthroughPageProps {
   params: Promise<{ owner: string; repo: string; number: string }>;
 }
 
-const NewWalkthroughContent = ({ params }: NewWalkthroughPageProps) => {
+function NewWalkthroughContent({ params }: NewWalkthroughPageProps) {
   const { owner, repo, number } = use(params);
   const pullNumber = parseInt(number, 10);
 
@@ -52,14 +52,14 @@ const NewWalkthroughContent = ({ params }: NewWalkthroughPageProps) => {
       </main>
     </div>
   );
-};
+}
 
-const NewWalkthroughPage = (props: NewWalkthroughPageProps) => {
+function NewWalkthroughPage(props: NewWalkthroughPageProps) {
   return (
     <AuthGuard>
       <NewWalkthroughContent {...props} />
     </AuthGuard>
   );
-};
+}
 
 export default NewWalkthroughPage;

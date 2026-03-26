@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { PullRequest } from "@/types/github";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { GithubUser } from "@/components/github/github-user";
-import { GitBranchBox, MergeBranchesBox } from "@/components/github/git-branch";
-import { ArrowBigLeftDash } from "lucide-react";
+import { MergeBranchesBox } from "@/components/github/git-branch";
 
 interface PullRequestCardProps {
   pr: PullRequest;
@@ -11,7 +11,7 @@ interface PullRequestCardProps {
   repo: string;
 }
 
-export const PullRequestCard = ({ pr, owner, repo }: PullRequestCardProps) => {
+export function PullRequestCard({ pr, owner, repo }: PullRequestCardProps) {
   const createdAt = new Date(pr.createdAt).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -27,13 +27,14 @@ export const PullRequestCard = ({ pr, owner, repo }: PullRequestCardProps) => {
     >
       <div className="flex items-start gap-3">
         <div
-          className={`mt-1 size-4 shrink-0 rounded-full ${
+          className={cn(
+            "mt-1 size-4 shrink-0 rounded-full",
             isMerged
               ? "bg-purple-500"
               : pr.state === "open"
                 ? "bg-green-500"
-                : "bg-red-500"
-          }`}
+                : "bg-red-500",
+          )}
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
@@ -73,4 +74,4 @@ export const PullRequestCard = ({ pr, owner, repo }: PullRequestCardProps) => {
       </div>
     </Link>
   );
-};
+}

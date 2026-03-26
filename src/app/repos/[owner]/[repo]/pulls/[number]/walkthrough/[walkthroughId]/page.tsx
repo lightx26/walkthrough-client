@@ -16,7 +16,7 @@ interface WalkthroughPageProps {
   }>;
 }
 
-const WalkthroughContent = ({ params }: WalkthroughPageProps) => {
+function WalkthroughContent({ params }: WalkthroughPageProps) {
   const { owner, repo, number, walkthroughId } = use(params);
   const { data, isLoading, isError } = useWalkthrough(walkthroughId);
 
@@ -116,14 +116,14 @@ const WalkthroughContent = ({ params }: WalkthroughPageProps) => {
       </main>
     </div>
   );
-};
+}
 
-const WalkthroughPage = (props: WalkthroughPageProps) => {
+function WalkthroughPage(props: WalkthroughPageProps) {
   return (
     <AuthGuard>
       <WalkthroughContent {...props} />
     </AuthGuard>
   );
-};
+}
 
 export default WalkthroughPage;

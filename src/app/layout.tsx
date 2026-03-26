@@ -19,11 +19,11 @@ export const metadata: Metadata = {
   description: "Structured code review for GitHub Pull Requests",
 };
 
-const RootLayout = ({
+function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) => {
+}>) {
   return (
     <html lang="en">
       <body className={`${inter.variable} ${geistMono.variable} antialiased`}>
@@ -31,6 +31,6 @@ const RootLayout = ({
       </body>
     </html>
   );
-};
+}
 
 export default RootLayout;

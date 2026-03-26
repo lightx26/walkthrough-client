@@ -4,7 +4,7 @@ import { AuthGuard } from "@/components/auth/auth-guard";
 import { Header } from "@/components/layout/header";
 import { RepositoryList } from "@/components/github/repo/repository-list";
 
-const DashboardContent = () => {
+function DashboardContent() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -13,14 +13,14 @@ const DashboardContent = () => {
       </main>
     </div>
   );
-};
+}
 
-const HomePage = () => {
+function HomePage() {
   return (
     <AuthGuard>
       <DashboardContent />
     </AuthGuard>
   );
-};
+}
 
 export default HomePage;

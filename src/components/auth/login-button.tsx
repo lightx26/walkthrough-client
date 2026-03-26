@@ -10,7 +10,7 @@ function GitHubIcon() {
   );
 }
 
-export const LoginButton = () => {
+export function LoginButton() {
   const handleLogin = () => {
     const state = crypto.randomUUID();
     sessionStorage.setItem("oauth_state", state);
@@ -31,4 +31,4 @@ export const LoginButton = () => {
       Sign in with GitHub
     </Button>
   );
-};
+}

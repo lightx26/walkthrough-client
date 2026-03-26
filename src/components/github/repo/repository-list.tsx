@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { RepositoryCard } from "./repository-card";
 import { RepositoryListSkeleton } from "./repository-list-skeleton";
 
-export const RepositoryList = () => {
+export function RepositoryList() {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 400);
@@ -110,4 +110,4 @@ export const RepositoryList = () => {
       )}
     </div>
   );
-};
+}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useIsAuthenticated, useAuthIsLoading } from "@/hooks/use-auth";
 import { LoginButton } from "@/components/auth/login-button";
 
-const LoginPage = () => {
+function LoginPage() {
   const isAuthenticated = useIsAuthenticated();
   const isLoading = useAuthIsLoading();
   const router = useRouter();
@@ -49,6 +49,6 @@ const LoginPage = () => {
       </div>
     </div>
   );
-};
+}
 
 export default LoginPage;
