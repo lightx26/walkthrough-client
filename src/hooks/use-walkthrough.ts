@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { walkthroughService } from "@/services/walkthrough.service";
 import type {
+  CreateCommentRequest,
   CreateWalkthroughRequest,
   UpdateWalkthroughRequest,
 } from "@/types/walkthrough";
@@ -77,6 +78,42 @@ export function useDeleteWalkthrough(
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["walkthroughs", owner, repo, prNumber],
+      });
+    },
+  });
+}
+
+// ── Comment hooks ──
+
+export function useWalkthroughComments(walkthroughId: string) {
+  return useQuery({
+    queryKey: ["walkthroughComments", walkthroughId],
+    queryFn: () => walkthroughService.listComments(walkthroughId),
+    enabled: !!walkthroughId,
+  });
+}
+
+export function useCreateComment(walkthroughId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: CreateCommentRequest) =>
+      walkthroughService.createComment(walkthroughId, request),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["walkthroughComments", walkthroughId],
+      });
+    },
+  });
+}
+
+export function useDeleteComment(walkthroughId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (commentId: string) =>
+      walkthroughService.deleteComment(walkthroughId, commentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["walkthroughComments", walkthroughId],
       });
     },
   });

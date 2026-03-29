@@ -88,6 +88,24 @@ export interface Annotation {
   sortOrder: number;
 }
 
+// ── Comment types ──
+
+export interface WalkthroughComment {
+  id: string;
+  walkthroughId: string;
+  userId: string;
+  username: string;
+  avatarUrl: string | null;
+  content: string;
+  syncStatus: "pending" | "synced" | "failed";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateCommentRequest {
+  content: string;
+}
+
 // ── Builder-local types (client-side state) ──
 
 export interface BuilderChapter {

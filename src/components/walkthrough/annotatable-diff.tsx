@@ -101,11 +101,11 @@ export function AnnotatableDiff({
     return buildHighlightMap(lines, lang, highlightCode);
   }, [lines, lang, highlightCode]);
 
-  // Build a map: lineNumber -> annotations on that line (for the new side)
+  // Build a map: "lineNumber:side" -> annotations on that line+side
   const annotationsByLine = useMemo(() => {
-    const map = new Map<number, BuilderAnnotation[]>();
+    const map = new Map<string, BuilderAnnotation[]>();
     for (const a of annotations) {
-      const key = a.startLine;
+      const key = `${a.startLine}:${a.lineSide}`;
       const existing = map.get(key) ?? [];
       existing.push(a);
       map.set(key, existing);
@@ -122,6 +122,23 @@ export function AnnotatableDiff({
       const side: "new" | "old" =
         line.type === "delete" ? "old" : "new";
 
+      if (lineNum == null) return;
+
+      setAnnotatingLine({
+        startLine: lineNum,
+        endLine: lineNum,
+        lineSide: side,
+        afterIndex: lineIndex,
+      });
+    },
+    [],
+  );
+
+  const handleLineNumberClick = useCallback(
+    (line: ParsedLine, lineIndex: number, side: "old" | "new") => {
+      if (line.type === "header") return;
+
+      const lineNum = side === "old" ? line.oldLine : line.newLine;
       if (lineNum == null) return;
 
       setAnnotatingLine({
@@ -168,16 +185,43 @@ export function AnnotatableDiff({
                     }
 
                     const tokens = highlighted?.get(i) ?? null;
-                    const lineNum =
-                      line.type === "delete" ? line.oldLine : line.newLine;
 
-                    // Check for existing annotations on this line
-                    const lineAnnotations = lineNum
-                      ? annotationsByLine.get(lineNum)
-                      : undefined;
+                    // Collect annotations from both sides
+                    const oldAnnotations = line.oldLine
+                      ? (annotationsByLine.get(`${line.oldLine}:old`) ?? [])
+                      : [];
+                    const newAnnotations = line.newLine
+                      ? (annotationsByLine.get(`${line.newLine}:new`) ?? [])
+                      : [];
+                    const lineAnnotations = [
+                      ...oldAnnotations,
+                      ...newAnnotations,
+                    ];
 
                     return (
                       <Fragment key={i}>
+                        {/* Existing annotations for this line — rendered above the code row */}
+                        {lineAnnotations.length > 0 && lineAnnotations.map((annotation) => (
+                          <AnnotationMarker
+                            key={annotation.tempId}
+                            annotation={annotation}
+                            onDelete={() =>
+                              onRemoveAnnotation(annotation.tempId)
+                            }
+                          />
+                        ))}
+
+                        {/* Inline annotation form — rendered above the code row */}
+                        {annotatingLine?.afterIndex === i && (
+                          <AnnotationForm
+                            startLine={annotatingLine.startLine}
+                            endLine={annotatingLine.endLine}
+                            lineSide={annotatingLine.lineSide}
+                            onSave={handleSaveAnnotation}
+                            onCancel={() => setAnnotatingLine(null)}
+                          />
+                        )}
+
                         {/* Annotatable code row with gutter button */}
                         <tr
                           className={`group relative ${
@@ -200,12 +244,40 @@ export function AnnotatableDiff({
                           </td>
 
                           {/* Old-side line number */}
-                          <td className="w-12 px-2 py-0.5 text-right text-muted-foreground/60 select-none border-r border-border/50">
+                          <td
+                            className={`w-12 px-2 py-0.5 text-right text-muted-foreground/60 select-none border-r border-border/50 ${
+                              line.oldLine != null
+                                ? "cursor-pointer hover:text-primary hover:bg-primary/10"
+                                : ""
+                            }`}
+                            onClick={
+                              line.oldLine != null
+                                ? (e) => {
+                                    e.stopPropagation();
+                                    handleLineNumberClick(line, i, "old");
+                                  }
+                                : undefined
+                            }
+                          >
                             {line.oldLine ?? ""}
                           </td>
 
                           {/* New-side line number */}
-                          <td className="w-12 px-2 py-0.5 text-right text-muted-foreground/60 select-none border-r border-border/50">
+                          <td
+                            className={`w-12 px-2 py-0.5 text-right text-muted-foreground/60 select-none border-r border-border/50 ${
+                              line.newLine != null
+                                ? "cursor-pointer hover:text-primary hover:bg-primary/10"
+                                : ""
+                            }`}
+                            onClick={
+                              line.newLine != null
+                                ? (e) => {
+                                    e.stopPropagation();
+                                    handleLineNumberClick(line, i, "new");
+                                  }
+                                : undefined
+                            }
+                          >
                             {line.newLine ?? ""}
                           </td>
 
@@ -250,27 +322,6 @@ export function AnnotatableDiff({
                           </td>
                         </tr>
 
-                        {/* Existing annotations for this line */}
-                        {lineAnnotations?.map((annotation) => (
-                          <AnnotationMarker
-                            key={annotation.tempId}
-                            annotation={annotation}
-                            onDelete={() =>
-                              onRemoveAnnotation(annotation.tempId)
-                            }
-                          />
-                        ))}
-
-                        {/* Inline annotation form */}
-                        {annotatingLine?.afterIndex === i && (
-                          <AnnotationForm
-                            startLine={annotatingLine.startLine}
-                            endLine={annotatingLine.endLine}
-                            lineSide={annotatingLine.lineSide}
-                            onSave={handleSaveAnnotation}
-                            onCancel={() => setAnnotatingLine(null)}
-                          />
-                        )}
                       </Fragment>
                     );
                   })}

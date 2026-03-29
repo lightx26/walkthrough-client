@@ -5,6 +5,11 @@ import Link from "next/link";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Header } from "@/components/layout/header";
 import { useWalkthrough } from "@/hooks/use-walkthrough";
+import { usePullRequestFiles } from "@/hooks/use-github";
+import { WalkthroughViewer } from "@/components/walkthrough/walkthrough-viewer";
+import { CommentForm } from "@/components/walkthrough/comment-form";
+import { CommentList } from "@/components/walkthrough/comment-list";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface WalkthroughPageProps {
@@ -18,9 +23,20 @@ interface WalkthroughPageProps {
 
 function WalkthroughContent({ params }: WalkthroughPageProps) {
   const { owner, repo, number, walkthroughId } = use(params);
-  const { data, isLoading, isError } = useWalkthrough(walkthroughId);
+  const {
+    data: walkthroughData,
+    isLoading: walkthroughLoading,
+    isError: walkthroughError,
+  } = useWalkthrough(walkthroughId);
+  const {
+    data: filesData,
+    isLoading: filesLoading,
+    isError: filesError,
+  } = usePullRequestFiles(owner, repo, Number(number));
 
-  const walkthrough = data?.data;
+  const walkthrough = walkthroughData?.data;
+  const fileChanges = filesData?.data?.items ?? [];
+  const isLoading = walkthroughLoading || filesLoading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -57,61 +73,33 @@ function WalkthroughContent({ params }: WalkthroughPageProps) {
           </div>
         )}
 
-        {isError && (
+        {walkthroughError && (
           <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive">
             Failed to load walkthrough.
           </div>
         )}
 
-        {walkthrough && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-bold">{walkthrough.title}</h2>
-              {walkthrough.description && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {walkthrough.description}
-                </p>
-              )}
-            </div>
-
-            {walkthrough.chapters.map((chapter) => (
-              <div key={chapter.id} className="rounded-lg border">
-                <div className="border-b px-4 py-3">
-                  <h3 className="font-medium">{chapter.title}</h3>
-                  {chapter.description && (
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                      {chapter.description}
-                    </p>
-                  )}
-                </div>
-                <div className="divide-y">
-                  {chapter.files.map((file) => (
-                    <div key={file.id} className="px-4 py-2 text-sm">
-                      <span className="font-mono text-xs">{file.filename}</span>
-                      {file.annotations.length > 0 && (
-                        <div className="mt-2 space-y-2">
-                          {file.annotations.map((annotation) => (
-                            <div
-                              key={annotation.id}
-                              className="rounded border-l-2 border-primary bg-primary/5 px-3 py-2 text-xs"
-                            >
-                              <span className="font-medium text-muted-foreground">
-                                Lines {annotation.startLine}
-                                {annotation.endLine !== annotation.startLine &&
-                                  `-${annotation.endLine}`}
-                                :
-                              </span>{" "}
-                              {annotation.content}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+        {filesError && !walkthroughError && (
+          <div className="mb-4 rounded-lg border border-yellow-500/50 bg-yellow-50 p-4 text-sm text-yellow-800 dark:bg-yellow-950/20 dark:text-yellow-200">
+            Could not load PR file diffs. Annotations will still be shown.
           </div>
+        )}
+
+        {walkthrough && (
+          <>
+            <WalkthroughViewer
+              walkthrough={walkthrough}
+              fileChanges={fileChanges}
+            />
+
+            <Separator className="my-8" />
+
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold">Comments</h3>
+              <CommentForm walkthroughId={walkthroughId} />
+              <CommentList walkthroughId={walkthroughId} />
+            </div>
+          </>
         )}
       </main>
     </div>
