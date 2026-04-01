@@ -59,9 +59,12 @@ export function useUpdateWalkthrough(
       id: string;
       request: UpdateWalkthroughRequest;
     }) => walkthroughService.update(id, request),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({
         queryKey: ["walkthroughs", owner, repo, prNumber],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["walkthrough", variables.id],
       });
     },
   });

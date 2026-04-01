@@ -20,6 +20,7 @@ import { CommitList } from "./commit-list";
 import { FileExplorerSidebar } from "./file-explorer-sidebar";
 import { MergeBranchesBox } from "@/components/github/git-branch";
 import { BookOpen, Plus } from "lucide-react";
+import { toSentenceCase } from "@/utils/string-case";
 
 interface PullRequestDetailProps {
   owner: string;
@@ -185,10 +186,12 @@ export function PullRequestDetail({
                   href={`/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/${wt.id}`}
                 >
                   <Badge variant="outline" className="cursor-pointer">
-                    {wt.title || "Untitled"}{" "}
-                    <span className="ml-1 text-muted-foreground">
-                      ({wt.status})
-                    </span>
+                    {wt.title || "Untitled"}
+                    {currentUser && wt.userId === currentUser.id && (
+                      <span className="ml-1 text-muted-foreground">
+                        ({toSentenceCase(wt.status)})
+                      </span>
+                    )}
                   </Badge>
                 </Link>
               ))

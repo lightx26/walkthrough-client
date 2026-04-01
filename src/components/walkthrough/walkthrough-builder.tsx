@@ -14,13 +14,16 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { usePullRequestFiles } from "@/hooks/use-github";
-import { useCreateWalkthrough } from "@/hooks/use-walkthrough";
+import { useCreateWalkthrough, useUpdateWalkthrough } from "@/hooks/use-walkthrough";
 import type {
   BuilderChapter,
   BuilderFile,
   BuilderAnnotation,
   CreateWalkthroughRequest,
+  UpdateWalkthroughRequest,
+  Walkthrough,
 } from "@/types/walkthrough";
+import { WalkthroughStatus } from "@/types/walkthrough";
 import type { FileChange } from "@/types/github";
 import { WalkthroughToolbar } from "./walkthrough-toolbar";
 import { UnassignedFilesPanel } from "./unassigned-files-panel";
@@ -35,12 +38,52 @@ interface WalkthroughBuilderProps {
   owner: string;
   repo: string;
   pullNumber: number;
+  existingWalkthrough?: Walkthrough;
+  fileChanges?: FileChange[];
+}
+
+function walkthroughToBuilderChapters(
+  walkthrough: Walkthrough,
+  fileChanges: FileChange[],
+): BuilderChapter[] {
+  const fileChangeMap = new Map<string, FileChange>();
+  for (const fc of fileChanges) {
+    fileChangeMap.set(fc.filename, fc);
+  }
+
+  return walkthrough.chapters.map((chapter) => ({
+    tempId: crypto.randomUUID(),
+    title: chapter.title,
+    description: chapter.description ?? "",
+    files: chapter.files.map((file) => ({
+      tempId: crypto.randomUUID(),
+      fileChange: fileChangeMap.get(file.filename) ?? {
+        sha: file.fileSha,
+        filename: file.filename,
+        status: file.fileStatus as FileChange["status"],
+        additions: 0,
+        deletions: 0,
+        changes: 0,
+        patch: null,
+        previousFilename: null,
+      },
+      annotations: file.annotations.map((a) => ({
+        tempId: crypto.randomUUID(),
+        startLine: a.startLine,
+        endLine: a.endLine,
+        lineSide: a.lineSide,
+        content: a.content,
+      })),
+    })),
+  }));
 }
 
 export function WalkthroughBuilder({
   owner,
   repo,
   pullNumber,
+  existingWalkthrough,
+  fileChanges: externalFileChanges,
 }: WalkthroughBuilderProps) {
   const router = useRouter();
   const { data: filesData, isLoading: filesLoading } = usePullRequestFiles(
@@ -49,10 +92,18 @@ export function WalkthroughBuilder({
     pullNumber,
   );
   const createMutation = useCreateWalkthrough(owner, repo, pullNumber);
+  const updateMutation = useUpdateWalkthrough(owner, repo, pullNumber);
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [chapters, setChapters] = useState<BuilderChapter[]>([]);
+  const isEditMode = !!existingWalkthrough;
+
+  const [title, setTitle] = useState(existingWalkthrough?.title ?? "");
+  const [description, setDescription] = useState(existingWalkthrough?.description ?? "");
+  const [chapters, setChapters] = useState<BuilderChapter[]>(() => {
+    if (existingWalkthrough && externalFileChanges) {
+      return walkthroughToBuilderChapters(existingWalkthrough, externalFileChanges);
+    }
+    return [];
+  });
   const [isPreview, setIsPreview] = useState(false);
   const [expandedFileTempId, setExpandedFileTempId] = useState<string | null>(
     null,
@@ -333,13 +384,14 @@ export function WalkthroughBuilder({
 
   // ── Save / Publish ──
 
-  const buildRequest = useCallback(
-    (status: "draft" | "published"): CreateWalkthroughRequest => ({
+  const buildCreateRequest = useCallback(
+    (status: WalkthroughStatus): CreateWalkthroughRequest => ({
       owner,
       repo,
       prNumber: pullNumber,
       title: title.trim(),
       description: description.trim() || undefined,
+      status,
       chapters: chapters.map((ch) => ({
         title: ch.title.trim() || "Untitled Chapter",
         description: ch.description.trim() || undefined,
@@ -359,26 +411,72 @@ export function WalkthroughBuilder({
     [owner, repo, pullNumber, title, description, chapters],
   );
 
+  const buildUpdateRequest = useCallback(
+    (status: WalkthroughStatus): UpdateWalkthroughRequest => ({
+      title: title.trim(),
+      description: description.trim() || undefined,
+      status,
+      chapters: chapters.map((ch) => ({
+        title: ch.title.trim() || "Untitled Chapter",
+        description: ch.description.trim() || undefined,
+        files: ch.files.map((f) => ({
+          filename: f.fileChange.filename,
+          fileSha: f.fileChange.sha,
+          fileStatus: f.fileChange.status,
+          annotations: f.annotations.map((a) => ({
+            startLine: a.startLine,
+            endLine: a.endLine,
+            lineSide: a.lineSide,
+            content: a.content,
+          })),
+        })),
+      })),
+    }),
+    [title, description, chapters],
+  );
+
   const handleSave = useCallback(
-    (status: "draft" | "published") => {
-      const request = buildRequest(status);
-      createMutation.mutate(request, {
-        onSuccess: (data) => {
-          toast.success(
-            status === "published"
-              ? "Walkthrough published!"
-              : "Draft saved!",
-          );
-          router.push(
-            `/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/${data.data.id}`,
-          );
-        },
-        onError: () => {
-          toast.error("Failed to save walkthrough");
-        },
-      });
+    (status: WalkthroughStatus) => {
+      if (isEditMode && existingWalkthrough) {
+        const request = buildUpdateRequest(status);
+        updateMutation.mutate(
+          { id: existingWalkthrough.id, request },
+          {
+            onSuccess: () => {
+              toast.success(
+                status === WalkthroughStatus.PUBLISHED
+                  ? "Walkthrough published!"
+                  : "Draft saved!",
+              );
+              router.push(
+                `/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/${existingWalkthrough.id}`,
+              );
+            },
+            onError: () => {
+              toast.error("Failed to update walkthrough");
+            },
+          },
+        );
+      } else {
+        const request = buildCreateRequest(status);
+        createMutation.mutate(request, {
+          onSuccess: (data) => {
+            toast.success(
+              status === WalkthroughStatus.PUBLISHED
+                ? "Walkthrough published!"
+                : "Draft saved!",
+            );
+            router.push(
+              `/repos/${owner}/${repo}/pulls/${pullNumber}/walkthrough/${data.data.id}`,
+            );
+          },
+          onError: () => {
+            toast.error("Failed to save walkthrough");
+          },
+        });
+      }
     },
-    [buildRequest, createMutation, router, owner, repo, pullNumber],
+    [isEditMode, existingWalkthrough, buildCreateRequest, buildUpdateRequest, createMutation, updateMutation, router, owner, repo, pullNumber],
   );
 
   if (filesLoading) {
@@ -397,9 +495,9 @@ export function WalkthroughBuilder({
         description={description}
         onTitleChange={setTitle}
         onDescriptionChange={setDescription}
-        onSaveDraft={() => handleSave("draft")}
-        onPublish={() => handleSave("published")}
-        isSaving={createMutation.isPending}
+        onSaveDraft={() => handleSave(WalkthroughStatus.DRAFT)}
+        onPublish={() => handleSave(WalkthroughStatus.PUBLISHED)}
+        isSaving={createMutation.isPending || updateMutation.isPending}
         isPreview={isPreview}
         onTogglePreview={() => setIsPreview(!isPreview)}
       />

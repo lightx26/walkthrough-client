@@ -1,5 +1,12 @@
 import type { FileChange } from "./github";
 
+// ── Enum ──
+
+export enum WalkthroughStatus {
+  DRAFT = "DRAFT",
+  PUBLISHED = "PUBLISHED",
+}
+
 // ── Request types (sent to backend) ──
 
 export interface CreateWalkthroughRequest {
@@ -8,13 +15,14 @@ export interface CreateWalkthroughRequest {
   prNumber: number;
   title: string;
   description?: string;
+  status: WalkthroughStatus;
   chapters: ChapterRequest[];
 }
 
 export interface UpdateWalkthroughRequest {
   title: string;
   description?: string;
-  status: "draft" | "published";
+  status: WalkthroughStatus;
   chapters: ChapterRequest[];
 }
 
@@ -42,9 +50,10 @@ export interface AnnotationRequest {
 
 export interface Walkthrough {
   id: string;
+  userId: string;
   title: string;
   description: string | null;
-  status: "draft" | "published";
+  status: WalkthroughStatus;
   owner: string;
   repo: string;
   prNumber: number;
@@ -55,8 +64,9 @@ export interface Walkthrough {
 
 export interface WalkthroughSummary {
   id: string;
+  userId: string;
   title: string;
-  status: "draft" | "published";
+  status: WalkthroughStatus;
   chapterCount: number;
   createdAt: string;
   updatedAt: string;
